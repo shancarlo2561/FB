@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Relationship Criteria Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #c85a2c 0%, #e8744a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #c85a2c;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #c85a2c;
+            box-shadow: 0 0 0 3px rgba(200, 90, 44, 0.1);
+        }
+
+        .currency-prefix {
+            position: relative;
+        }
+
+        .currency-prefix::before {
+            content: '₹';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .currency-prefix input {
+            padding-left: 35px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #c85a2c 0%, #e8744a 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(200, 90, 44, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .results-hidden {
+            display: none;
+        }
+
+        .summary-box {
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            color: #c85a2c;
+            font-weight: 600;
+        }
+
+        .total-value {
+            border-top: 2px solid #ddd;
+            padding-top: 12px;
+            margin-top: 12px;
+            font-size: 16px !important;
+        }
+
+        .eligibility {
+            margin-top: 20px;
+        }
+
+        .eligibility-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .programme-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .programme-card.eligible {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .programme-card.not-eligible {
+            background: #ffebee;
+            border-color: #f44336;
+            opacity: 0.7;
+        }
+
+        .programme-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .programme-requirements {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .eligible-badge {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .not-eligible-badge {
+            display: inline-block;
+            background: #f44336;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .formula {
+            background: #fff3e0;
+            border-left: 4px solid #c85a2c;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .formula-title {
+            font-weight: 600;
+            color: #c85a2c;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .summary-item {
+                font-size: 13px;
+            }
+
+            .programme-card {
+                padding: 12px;
+            }
+        }
+
+        .reset-button {
+            background: #999;
+            margin-top: 5px;
+        }
+
+        .reset-button:hover {
+            background: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Family Relationship Criteria</h1>
+        <p class="subtitle">Calculate your eligibility for banking programmes</p>
+
+        <form id="calculator-form">
+            <div class="form-group">
+                <label for="deposits">Deposits</label>
+                <div class="currency-prefix">
+                    <input type="number" id="deposits" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="accountBalance">Account Balance</label>
+                <div class="currency-prefix">
+                    <input type="number" id="accountBalance" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="mutualFund">Mutual Fund Value</label>
+                <div class="currency-prefix">
+                    <input type="number" id="mutualFund" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="dematHoldings">Demat Holdings</label>
+                <div class="currency-prefix">
+                    <input type="number" id="dematHoldings" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="monthlySalary">Monthly Salary</label>
+                <div class="currency-prefix">
+                    <input type="number" id="monthlySalary" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <button type="submit">Calculate Eligibility</button>
+            <button type="reset" class="reset-button">Reset</button>
+        </form>
+
+        <div id="results" class="results results-hidden">
+            <div class="formula">
+                <div class="formula-title">📊 Total Relationship Value Formula</div>
+                Total Relationship Value = Deposits + Account Balance + Mutual Fund Value + Demat Holdings
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-item">
+                    <span class="summary-label">Deposits:</span>
+                    <span class="summary-value" id="result-deposits">₹0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Account Balance:</span>
+                    <span class="summary-value" id="result-accountBalance">₹0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Mutual Fund Value:</span>
+                    <span class="summary-value" id="result-mutualFund">₹0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Demat Holdings:</span>
+                    <span class="summary-value" id="result-dematHoldings">₹0</span>
+                </div>
+                <div class="summary-item total-value">
+                    <span class="summary-label">💰 Total Relationship Value:</span>
+                    <span class="summary-value" id="result-totalValue">₹0</span>
+                </div>
+                <div class="summary-item" style="margin-top: 12px; padding-top: 12px; border-top: 2px solid #ddd;">
+                    <span class="summary-label">Monthly Salary:</span>
+                    <span class="summary-value" id="result-salary">₹0</span>
+                </div>
+            </div>
+
+            <div class="eligibility">
+                <div class="eligibility-title">📋 Your Eligibility</div>
+                <div id="eligibility-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('calculator-form');
+        const resultsDiv = document.getElementById('results');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const deposits = parseFloat(document.getElementById('deposits').value) || 0;
+            const accountBalance = parseFloat(document.getElementById('accountBalance').value) || 0;
+            const mutualFund = parseFloat(document.getElementById('mutualFund').value) || 0;
+            const dematHoldings = parseFloat(document.getElementById('dematHoldings').value) || 0;
+            const monthlySalary = parseFloat(document.getElementById('monthlySalary').value) || 0;
+
+            const totalRelationshipValue = deposits + accountBalance + mutualFund + dematHoldings;
+
+            // Update summary
+            document.getElementById('result-deposits').textContent = formatCurrency(deposits);
+            document.getElementById('result-accountBalance').textContent = formatCurrency(accountBalance);
+            document.getElementById('result-mutualFund').textContent = formatCurrency(mutualFund);
+            document.getElementById('result-dematHoldings').textContent = formatCurrency(dematHoldings);
+            document.getElementById('result-totalValue').textContent = formatCurrency(totalRelationshipValue);
+            document.getElementById('result-salary').textContent = formatCurrency(monthlySalary);
+
+            // Check eligibility
+            const programmes = [
+                {
+                    name: 'Private Banking',
+                    depositsAccountBalance: 75,
+                    totalRelationshipValue: 750,
+                    monthlySalary: 8
+                },
+                {
+                    name: 'Wealth Management',
+                    depositsAccountBalance: 15,
+                    totalRelationshipValue: 75,
+                    monthlySalary: 3
+                },
+                {
+                    name: 'Select Banking',
+                    depositsAccountBalance: 3,
+                    totalRelationshipValue: 37.5,
+                    monthlySalary: 1
+                }
+            ];
+
+            let eligibilityHTML = '';
+
+            programmes.forEach(prog => {
+                const depositsAccountBalanceLakh = (deposits + accountBalance) / 100000;
+                const totalValueLakh = totalRelationshipValue / 100000;
+                const salaryLakh = monthlySalary / 100000;
+
+                // Check eligibility with OR logic for all three
+                const isEligible = (depositsAccountBalanceLakh >= prog.depositsAccountBalance) || 
+                                   (totalValueLakh >= prog.totalRelationshipValue) || 
+                                   (salaryLakh >= prog.monthlySalary);
+
+                const cardClass = isEligible ? 'eligible' : 'not-eligible';
+                const badge = isEligible ? `<span class="eligible-badge">✓ ELIGIBLE</span>` : `<span class="not-eligible-badge">✗ NOT ELIGIBLE</span>`;
+
+                eligibilityHTML += `
+                    <div class="programme-card ${cardClass}">
+                        <div class="programme-name">${prog.name} ${badge}</div>
+                        <div class="programme-requirements">
+                            <strong>Eligible if ANY of these are met:</strong><br>
+                            • Deposits + Account Balance ≥ ₹${prog.depositsAccountBalance}L <strong>OR</strong><br>
+                            • Total Relationship Value ≥ ₹${prog.totalRelationshipValue}L <strong>OR</strong><br>
+                            • Monthly Salary ≥ ₹${prog.monthlySalary}L
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('eligibility-results').innerHTML = eligibilityHTML;
+            resultsDiv.classList.remove('results-hidden');
+        });
+
+        function formatCurrency(value) {
+            const lakh = value / 100000;
+            if (lakh >= 1) {
+                return '₹' + lakh.toFixed(2) + 'L';
+            }
+            return '₹' + Math.round(value).toLocaleString('en-IN');
+        }
+    </script>
+</body>
+</html>
